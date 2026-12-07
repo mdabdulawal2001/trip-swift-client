@@ -108,21 +108,64 @@ export default function ProfilePage() {
     try {
       setUploadingImage(true);
 
+      // ==========================================
+      // OPTION 1: Cloudinary Upload (Active)
+      // ==========================================
+      const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+      const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
+
+      if (!cloudName || !uploadPreset) {
+        throw new Error("Cloudinary configuration is missing.");
+      }
+
+      const uploadFormData = new FormData();
+      uploadFormData.append("file", file);
+      uploadFormData.append("upload_preset", uploadPreset);
+
+      const response = await fetch(
+        `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+        {
+          method: "POST",
+          body: uploadFormData,
+        }
+      );
+
+      const contentType = response.headers.get("content-type");
+      if (!contentType || !contentType.includes("application/json")) {
+        throw new Error("Image server is temporarily unavailable.");
+      }
+
+      const data = await response.json();
+
+      if (!response.ok || !data?.secure_url) {
+        throw new Error(data?.error?.message || "Failed to upload image.");
+      }
+
+      const imageUrl = data.secure_url;
+
+      // ==========================================
+      // OPTION 2: ImgBB Upload (Backup - Commented)
+      // ==========================================
+      /*
       const apiKey = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
 
       if (!apiKey) {
         throw new Error("ImgBB API key is not configured.");
       }
 
-      const formData = new FormData();
-
-      formData.append("key", apiKey);
-      formData.append("image", file);
+      const uploadFormData = new FormData();
+      uploadFormData.append("key", apiKey);
+      uploadFormData.append("image", file);
 
       const response = await fetch("https://api.imgbb.com/1/upload", {
         method: "POST",
-        body: formData,
+        body: uploadFormData,
       });
+
+      const contentType = response.headers.get("content-type");
+      if (!contentType || !contentType.includes("application/json")) {
+        throw new Error("ImgBB server is temporarily unavailable.");
+      }
 
       const data = await response.json();
 
@@ -131,7 +174,7 @@ export default function ProfilePage() {
       }
 
       const imageUrl = data?.data?.url || data?.data?.display_url;
-
+      */
       if (!imageUrl) {
         throw new Error("Image URL was not returned by ImgBB.");
       }

@@ -298,7 +298,7 @@ const Navbar = () => {
           z-50
           mx-auto
           w-full
-          max-w-[1400px]
+          max-w-350
           px-2
           pt-3
           sm:pt-4
@@ -313,7 +313,7 @@ const Navbar = () => {
             mx-auto
             flex
             min-h-16.5
-            max-w-[1400px]
+            max-w-350
             items-center
             justify-between
             gap-3
@@ -1051,7 +1051,7 @@ const Navbar = () => {
             shadow-2xl
             shadow-slate-900/25
 
-            dark:border-slate-800
+            dark:border-slate-800!
             dark:bg-slate-950!
           "
               >
